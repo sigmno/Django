@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMA — кабинет практики</title>
+    <style>
+        :root{--ink:#172033;--muted:#6b7280;--paper:#fffaf3;--line:#eadfcf;--accent:#9a3412;--accent2:#f59e0b;--dark:#1f2937;--soft:#fff7ed;}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:Georgia,'Times New Roman',serif;background:#f4efe7;color:var(--ink);min-height:100vh;}
+        body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,rgba(154,52,18,.12),transparent 35%),radial-gradient(circle at 80% 10%,rgba(245,158,11,.22),transparent 28%);pointer-events:none;}
+        .page{position:relative;max-width:1180px;margin:0 auto;padding:34px 22px 44px;}
+        .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;}
+        .brand{display:flex;align-items:center;gap:14px;}
+        .logo{width:52px;height:52px;border-radius:18px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 20px Arial,sans-serif;box-shadow:0 12px 30px rgba(31,41,55,.22);}
+        .brand h1{font-size:28px;line-height:1.1;letter-spacing:-.5px;}
+        .brand p{color:var(--muted);font-size:14px;margin-top:4px;}
+        .user-panel{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 8px 26px rgba(31,41,55,.08);font-family:Arial,sans-serif;}
+        .user-panel b{color:var(--accent);}
+        .logout{color:#7f1d1d;text-decoration:none;font-weight:700;background:#fee2e2;padding:10px 14px;border-radius:999px;}
+        .layout{display:grid;grid-template-columns:1fr 330px;gap:24px;align-items:start;}
+        .card{background:rgba(255,250,243,.92);border:1px solid var(--line);border-radius:28px;box-shadow:0 22px 60px rgba(31,41,55,.12);overflow:hidden;}
+        .card-head{padding:24px 28px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#fff7ed,#ffffff);}
+        .card-head h2{font-size:22px;margin-bottom:6px;}.card-head p{color:var(--muted);font-family:Arial,sans-serif;font-size:14px;}
+        .form-grid{padding:26px 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;}
+        .field.full{grid-column:1/-1}.field label{display:block;font-family:Arial,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8a5a44;margin-bottom:8px;font-weight:700;}
+        input,select{width:100%;border:1px solid #decfbe;background:#fffdf9;border-radius:16px;padding:13px 14px;font:15px Arial,sans-serif;color:var(--ink);outline:none;transition:.18s;}
+        input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(154,52,18,.12);background:white;}
+        .actions{padding:0 28px 28px;display:flex;gap:12px;flex-wrap:wrap;}
+        .btn{border:0;border-radius:16px;padding:13px 18px;font:700 15px Arial,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s;}
+        .btn:hover{transform:translateY(-1px)}.primary{background:var(--accent);color:white;box-shadow:0 12px 26px rgba(154,52,18,.24)}.ghost{background:#f3e8dd;color:#78350f}.dark{background:var(--dark);color:white;width:100%;}.admin{background:#292524;color:#fff;width:100%;}
+        .side{display:grid;gap:18px;}.download-box,.admin-box,.hint-box{padding:24px;background:#fffdf8;border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 44px rgba(31,41,55,.10);}
+        .side h3{font-size:20px;margin-bottom:10px}.side p{font-family:Arial,sans-serif;color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:16px}.download-list{display:grid;gap:10px}.message{margin:0 28px 18px;padding:13px 16px;border-radius:16px;background:#ffedd5;color:#7c2d12;font:700 14px Arial,sans-serif;border:1px solid #fed7aa;}
+        @media(max-width:900px){.layout{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.user-panel{border-radius:22px;align-items:flex-start;flex-direction:column}.logout{width:100%;text-align:center}}
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="topbar">
+        <div class="brand"><div class="logo">PMA</div><div><h1>Кабинет практики</h1><p>Заполни анкету и скачай готовые документы</p></div></div>
+        <div class="user-panel"><span>Пользователь: <b>{{ current_user }}</b></span><a class="logout" href="{% url 'logout' %}">Выйти</a></div>
+    </div>
+
+    <div class="layout">
+        <main class="card">
+            <div class="card-head"><h2>Данные для заполнения</h2><p>Все поля сохраняются перед генерацией документа.</p></div>
+            {% if messages %}{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}{% endif %}
+            <form method="post" id="data-form">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="field"><label>Фамилия</label><input type="text" name="familia" value="{{ data.familia|default:'' }}" placeholder="Иванов"></div>
+                    <div class="field"><label>Имя</label><input type="text" name="name" value="{{ data.name|default:'' }}" placeholder="Павел"></div>
+                    <div class="field"><label>Отчество</label><input type="text" name="otchestvo" value="{{ data.otchestvo|default:'' }}" placeholder="Андреевич"></div>
+                    <div class="field"><label>Тип практики</label><select name="tip"><option value="Учебной" {% if data.tip == "Учебной" %}selected{% endif %}>Учебной</option><option value="Производственной" {% if data.tip == "Производственной" %}selected{% endif %}>Производственной</option><option value="Преддипломной" {% if data.tip == "Преддипломной" %}selected{% endif %}>Преддипломной</option></select></div>
+                    <div class="field"><label>Тип практики заглавными</label><input type="text" name="tip_title" value="{{ data.tip_title|default:'' }}" placeholder="УЧЕБНОЙ"></div>
+                    <div class="field"><label>ФИО в родительном падеже</label><input type="text" name="fio_genitive" value="{{ data.fio_genitive|default:'' }}" placeholder="Иванова Павла Андреевича"></div>
+                    <div class="field full"><label>Место прохождения практики</label><input type="text" name="practice_place" value="{{ data.practice_place|default:'' }}" placeholder="ООО Ромашка"></div>
+                    <div class="field full"><label>Адрес практики</label><input type="text" name="practice_address" value="{{ data.practice_address|default:'' }}" placeholder="г. Люберцы, ул. ..."></div>
+                    <div class="field"><label>Время прохождения</label><input type="text" name="practice_time" value="{{ data.practice_time|default:'' }}" placeholder="с 09:00 до 15:00"></div>
+                    <div class="field"><label>Модуль</label><input type="text" name="module" value="{{ data.module|default:'' }}" placeholder="Наименование модуля"></div>
+                    <div class="field"><label>Код модуля</label><select name="module_code">
+{% for code in module_code_choices %}<option value="{{ code }}" {% if data.module_code == code %}selected{% endif %}>{{ code }}</option>{% endfor %}
+</select></div>
+                    <div class="field full"><label>Наименование профессионального модуля</label><input type="text" name="assignment_module_name" value="{{ data.assignment_module_name|default:'' }}" placeholder="Выполнение работ по профессиональному модулю"></div>
+                    <div class="field full"><label>Модуль включает в себя — строка 1</label><input type="text" name="assignment_part1" value="{{ data.assignment_part1|default:'' }}"></div>
+                    <div class="field full"><label>Модуль включает в себя — строка 2</label><input type="text" name="assignment_part2" value="{{ data.assignment_part2|default:'' }}"></div>
+                    <div class="field full"><label>Модуль включает в себя — строка 3</label><input type="text" name="assignment_part3" value="{{ data.assignment_part3|default:'' }}"></div>
+                    <div class="field full"><label>Модуль включает в себя — строка 4</label><input type="text" name="assignment_part4" value="{{ data.assignment_part4|default:'' }}"></div>
+                    <div class="field"><label>Объем в часах</label><input type="text" name="assignment_hours" value="{{ data.assignment_hours|default:'' }}" placeholder="72"></div>
+                    <div class="field"><label>Срок отчета к защите</label><input type="text" name="assignment_report_date" value="{{ data.assignment_report_date|default:'' }}" placeholder="20.06.2026"></div>
+                    <div class="field"><label>Дата принятия задания</label><input type="text" name="assignment_accept_date" value="{{ data.assignment_accept_date|default:'' }}" placeholder="10.06.2026"></div>
+                    <div class="field full"><label>Специальность</label><select name="specialization">
+{% for spec in specialization_choices %}<option value="{{ spec }}" {% if data.specialization == spec %}selected{% endif %}>{{ spec }}</option>{% endfor %}
+</select></div>
+<div class="field full"><label>Специальность для задания</label><input type="text" name="specialty_name" value="{{ data.specialty_name|default:'' }}" placeholder="09.02.07 Информационные системы и программирование"></div>
+                    <div class="field"><label>Курс</label><select name="kurs">
+{% for course in course_choices %}<option value="{{ course }}" {% if data.kurs|stringformat:"s" == course %}selected{% endif %}>{{ course }}</option>{% endfor %}
+</select></div>
+                    <div class="field"><label>Группа</label><select name="group">
+{% for group in group_choices %}<option value="{{ group }}" {% if data.group == group %}selected{% endif %}>{{ group }}</option>{% endfor %}
+</select></div>
+                    <div class="field"><label>Дата начала</label><input type="text" name="date_begin" value="{{ data.date_begin|default:'' }}" placeholder="10.06.2026"></div>
+                    <div class="field"><label>Дата окончания</label><input type="text" name="date_finish" value="{{ data.date_finish|default:'' }}" placeholder="25.06.2026"></div>
+                    <div class="field"><label>Руководитель от техникума</label><input type="text" name="head1" value="{{ data.head1|default:'' }}" placeholder="ФИО"></div>
+                    <div class="field"><label>Руководитель от организации</label><input type="text" name="head2" value="{{ data.head2|default:'' }}" placeholder="ФИО"></div>
+                    <div class="field"><label>Руководитель практики</label><input type="text" name="ruc_pract" value="{{ data.ruc_pract|default:'' }}" placeholder="ФИО"></div>
+                    <div class="field"><label>Год</label><input type="number" name="year" value="{{ data.year|default:'2026' }}" min="2020" max="2030"></div>
+                </div>
+                <div class="actions"><button type="submit" name="save" class="btn primary">Сохранить</button><button type="submit" name="reset" formnovalidate class="btn ghost">Вернуть сохраненное</button></div>
+            </form>
+        </main>
+        <aside class="side">
+            <section class="download-box"><h3>Генерация файлов</h3><p>Нажми кнопку — данные сохранятся и сразу попадут в выбранный Word-файл.</p><div class="download-list"><button form="data-form" type="submit" name="download" value="title" class="btn dark">Титульный лист</button><button form="data-form" type="submit" name="download" value="assignment" class="btn dark">Задание</button><button form="data-form" type="submit" name="download" value="diary" class="btn dark">Дневник</button></div></section>
+            <section class="hint-box"><h3>Подсказка</h3><p>Сначала проверь ФИО, группу и даты. Потом скачивай документы по одному.</p></section>
+            {% if user.is_superuser %}<section class="admin-box"><h3>Админ-панель</h3><p>Загрузка шаблонов и управление пользователями.</p><a href="{% url 'admin:index' %}" class="btn admin">Открыть Django admin</a></section>{% endif %}
+        </aside>
+    </div>
+</div>
+</body>
+</html>
